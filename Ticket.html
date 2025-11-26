@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ticket de compra</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef1f5;
+    padding: 20px;
+    text-align: center;
+}
+.ticket {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #aaa;
+    width: 320px;
+    margin: auto;
+    text-align: left;
+}
+h2, h3 { text-align: center; }
+.item { margin-bottom: 5px; }
+.comision { font-style: italic; color: #555; margin-top: 10px; }
+button { padding: 10px 15px; border-radius: 5px; border: none; background: #1e88e5; color: white; cursor: pointer; }
+button:hover { background: #1565c0; }
+</style>
+</head>
+
+<body>
+
+<div class="ticket">
+    <h2>🧾 Ticket de Compra</h2>
+
+    <p><b>ID:</b> <span id="ticketId"></span></p>
+    <p><b>Fecha:</b> <span id="ticketFecha"></span></p>
+    <p><b>Forma de pago:</b> <span id="ticketPago"></span></p>
+
+    <h3>Productos</h3>
+    <div id="ticketItems"></div>
+
+    <h3>Total: $<span id="ticketTotal"></span></h3>
+
+    <br>
+    <a href="Pavimenta.html"><button>Volver a la tienda</button></a>
+</div>
+
+<script>
+try {
+    // Recuperar ID desde la URL
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+
+    if(!id){
+        document.body.innerHTML = "<h2>❌ No se proporcionó ID de ticket</h2>";
+        throw new Error("Falta ID");
+    }
+
+    // Recuperar ticket desde localStorage
+    const ticket = JSON.parse(localStorage.getItem("ticket_" + id));
+
+    if(!ticket){
+        document.body.innerHTML = "<h2>❌ Ticket no encontrado</h2>";
+        throw new Error("No existe ticket en localStorage");
+    }
+
+    // Mostrar datos básicos
+    document.getElementById("ticketId").textContent = id;
+    document.getElementById("ticketFecha").textContent = ticket.fecha;
+    document.getElementById("ticketPago").textContent = ticket.pago;
+
+    // Mostrar productos
+    let htmlItems = "";
+    ticket.items.forEach(i => {
+        htmlItems += `<div class="item">${i.nombre} x${i.cantidad} — $${i.precio * i.cantidad}</div>`;
+    });
+    document.getElementById("ticketItems").innerHTML = htmlItems;
+
+    // Si el pago fue con tarjeta, mostrar comisión 3%
+    if(ticket.pago === "tarjeta"){
+        const totalSinComision = Math.round(ticket.total / 1.03);
+        const comision = ticket.total - totalSinComision;
+        const infoComision = document.createElement("div");
+        infoComision.className = "comision";
+        infoComision.textContent = `Incluye comisión del 3%: $${comision}`;
+        document.getElementById("ticketItems").appendChild(infoComision);
+    }
+
+    // Total final
+    document.getElementById("ticketTotal").textContent = ticket.total;
+
+} catch (error) {
+    console.error("Error en ticket.html:", error);
+}
+</script>
+
+</body>
+</html>
